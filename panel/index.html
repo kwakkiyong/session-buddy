@@ -42,7 +42,7 @@
   html.dark .dex-list { color-scheme: dark; }
   .dc { background: var(--orca-card, #fafafa); border: 1px solid var(--orca-border, #e5e5e5); border-radius: var(--orca-radius, 10px); padding: 12px; }
   .dc-top { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
-  .dc-top > img { width: 64px; height: 64px; }
+  .dc-top img { width: 64px; height: 64px; display: block; }
   .dc-nm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .dc-nm b { font-size: 13px; font-weight: 600; }
   .dc-no { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--orca-muted-foreground, #737373); }
@@ -52,6 +52,32 @@
   .dc-st { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--orca-border, #e5e5e5) 60%, transparent); }
   .dc-st figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
   .dc-st img { width: 100%; max-width: 46px; aspect-ratio: 1; }
+  .zb { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 8px; width: 100%; }
+  .zb:hover img { transform: translateY(-2px); }
+  .zb img { transition: transform .15s; }
+  .zb:focus-visible { outline: 2px solid var(--orca-ring, #a3a3a3); outline-offset: 1px; }
+  .dc-top > .zb { width: 64px; }
+  .dc-st .zb { display: grid; justify-items: center; }
+  /* 크게 보기 */
+  .zoom { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px 16px;
+    background: color-mix(in srgb, var(--orca-background, #fff) 94%, transparent); backdrop-filter: blur(6px); animation: dexIn .14s ease-out; }
+  .zoom[hidden] { display: none; }
+  .zoom .zx { position: absolute; top: 10px; right: 12px; }
+  .zoom-stage { position: relative; width: min(100%, 300px); aspect-ratio: 1; border-radius: 16px;
+    background: radial-gradient(closest-side, color-mix(in srgb, #E2B55C 16%, transparent), transparent); }
+  .zoom-stage img { width: 100%; height: 100%; display: block; }
+  .zoom-cap { text-align: center; }
+  .zoom-cap b { display: block; font-size: 14px; font-weight: 600; }
+  .zoom-cap span { font-size: 12px; color: var(--orca-muted-foreground, #737373); }
+  .zoom-nav { display: flex; align-items: center; gap: 6px; }
+  .zoom-nav .dots { display: flex; gap: 5px; margin: 0 6px; }
+  .zoom-nav .dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--orca-muted-foreground, #737373) 35%, transparent); }
+  .zoom-nav .dots i.on { background: var(--orca-foreground, #171717); }
+  .zn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--orca-border, #e5e5e5); background: var(--orca-card, #fafafa); color: var(--orca-foreground, #171717); }
+  .zn:hover { background: color-mix(in srgb, var(--orca-foreground, #171717) 6%, var(--orca-card, #fafafa)); }
+  .zn:focus-visible { outline: 2px solid var(--orca-ring, #a3a3a3); outline-offset: 1px; }
+  .zn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .dc-st figcaption { font-size: 10px; color: var(--orca-muted-foreground, #737373); white-space: nowrap; }
 
   /* 방 */
@@ -744,24 +770,73 @@
     dexEl.innerHTML = `<div class="dex-head"><h2 id="dexTitle">햄찌 도감</h2><span>${THEMES.length}종${met ? ` · 지금 ${met}종이 일하는 중` : ''}</span>
         <button class="dex-x" id="dexClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="dex-list">${THEMES.map((t, i) => `<article class="dc">
-        <div class="dc-top"><img src="${IMG('done', t.id)}" alt="">
+        <div class="dc-top"><button class="zb" data-zt="${t.id}" data-zs="done" aria-label="${t.name} 김햄찌 크게 보기"><img src="${IMG('done', t.id)}" alt=""></button>
           <div><div class="dc-nm"><span class="dc-no">No.${String(i + 1).padStart(2, '0')}</span><b>${t.name} 김햄찌</b>${count[t.id] ? `<span class="dc-now">지금 ${count[t.id]}마리</span>` : ''}</div>
           <p class="dc-ds">${t.desc}</p></div></div>
-        <div class="dc-st">${STATE_ORDER.map((st) => `<figure><img src="${IMG(st, t.id)}" alt="${t.name} 김햄찌 ${LOOK[st].label}" loading="lazy"><figcaption>${LOOK[st].label}</figcaption></figure>`).join('')}</div>
-      </article>`).join('')}</div>`;
+        <div class="dc-st">${STATE_ORDER.map((st) => `<figure><button class="zb" data-zt="${t.id}" data-zs="${st}" aria-label="${t.name} 김햄찌 ${LOOK[st].label} 크게 보기"><img src="${IMG(st, t.id)}" alt="" loading="lazy"></button><figcaption>${LOOK[st].label}</figcaption></figure>`).join('')}</div>
+      </article>`).join('')}</div>
+      <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="크게 보기" hidden></div>`;
     dexEl.hidden = false;
     dexBtn.setAttribute('aria-expanded', 'true');
     document.getElementById('dexClose').focus();
   }
+  // 크게 보기: 같은 모습의 상태 5가지를 넘겨 볼 수 있음
+  let zoomAt = null;   // { theme, i, from }
+  const ARROW = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  function showZoom() {
+    const z = document.getElementById('zoom');
+    if (!z || !zoomAt) return;
+    const t = THEME[zoomAt.theme], st = STATE_ORDER[zoomAt.i];
+    z.innerHTML = `<button class="dex-x zx" id="zoomClose" aria-label="크게 보기 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="zoom-stage"><img src="${IMG(st, t.id)}" alt="${t.name} 김햄찌 ${LOOK[st].label}"></div>
+      <div class="zoom-cap"><b>${t.name} 김햄찌</b><span>${LOOK[st].label}</span></div>
+      <div class="zoom-nav"><button class="zn" id="zoomPrev" aria-label="이전 모습">${ARROW('M15 6l-6 6 6 6')}</button>
+        <span class="dots">${STATE_ORDER.map((_, j) => `<i class="${j === zoomAt.i ? 'on' : ''}"></i>`).join('')}</span>
+        <button class="zn" id="zoomNext" aria-label="다음 모습">${ARROW('M9 6l6 6-6 6')}</button></div>`;
+    z.hidden = false;
+  }
+  function openZoom(theme, st, from) {
+    zoomAt = { theme, i: Math.max(0, STATE_ORDER.indexOf(st)), from };
+    showZoom();
+    document.getElementById('zoomClose').focus();
+  }
+  function stepZoom(d) {
+    if (!zoomAt) return;
+    zoomAt.i = (zoomAt.i + d + STATE_ORDER.length) % STATE_ORDER.length;
+    const id = document.activeElement && document.activeElement.id;
+    showZoom();
+    const f = id && document.getElementById(id); if (f) f.focus();
+  }
+  function closeZoom() {
+    const z = document.getElementById('zoom');
+    if (!z || z.hidden) return false;
+    z.hidden = true;
+    const from = zoomAt && zoomAt.from;
+    zoomAt = null;
+    if (from && from.isConnected) from.focus();
+    return true;
+  }
   function closeDex() {
     if (dexEl.hidden) return;
+    closeZoom();
     dexEl.hidden = true;
     dexBtn.setAttribute('aria-expanded', 'false');
     dexBtn.focus();
   }
   dexBtn.addEventListener('click', openDex);
-  dexEl.addEventListener('click', (e) => { if (e.target.closest('#dexClose')) closeDex(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDex(); });
+  dexEl.addEventListener('click', (e) => {
+    if (e.target.closest('#dexClose')) { closeDex(); return; }
+    if (e.target.closest('#zoomClose')) { closeZoom(); return; }
+    if (e.target.closest('#zoomPrev')) { stepZoom(-1); return; }
+    if (e.target.closest('#zoomNext')) { stepZoom(1); return; }
+    if (e.target.id === 'zoom') { closeZoom(); return; }   // 바깥 빈 곳
+    const zb = e.target.closest('.zb');
+    if (zb) openZoom(zb.dataset.zt, zb.dataset.zs, zb);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (zoomAt && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { stepZoom(e.key === 'ArrowLeft' ? -1 : 1); e.preventDefault(); return; }
+    if (e.key === 'Escape') { if (!closeZoom()) closeDex(); }
+  });
 
   // ---------- 시작 ----------
   if (!window.orca) { app.textContent = 'Orca 안에서 열어 주세요.'; return; }

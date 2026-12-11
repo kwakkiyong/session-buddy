@@ -2,9 +2,14 @@
 // - 해바라기씨: Agent Session History 의 세션별 누적 토큰을 날마다 장부에 적어, 오늘 늘어난 양만 센다
 // - 상태 표시줄: 모든 작업 공간에서 기다리는(입력 · 권한) 햄찌 수를 보여 주고, 누르면 그 햄찌에게 간다
 // - 패널이 부탁하면 햄찌의 터미널로 이동한다
+// - 정리 안 된 작업 공간: 이 컴퓨터의 작업 공간마다 git 으로 바뀐 파일 · 올리지 않은 커밋을 읽는다 (읽기만 함)
 // 대화 내용은 읽지 않는다 (agent.listSessions 는 제목 · 시간 · 개수만 준다).
+import { execFile } from 'node:child_process'
 
-const MOODS = ['졸린', '배고픈', '신난', '바쁜', '수줍은', '용감한', '느긋한', '엉뚱한', '성실한', '심심한',
+// 패널과 같은 테마 · 이름 규칙 (panel/index.html 의 THEMES 와 맞출 것)
+const THEMES = [['headset', '헤드셋'], ['delivery', '택배'], ['camera', '찰칵'], ['topknot', '상투'], ['bunny', '토끼'], ['hoodie', '과자'], ['bee', '꿀벌']]
+const THEME_NAME = Object.fromEntries(THEMES)
+const OLD_MOODS = ['졸린', '배고픈', '신난', '바쁜', '수줍은', '용감한', '느긋한', '엉뚱한', '성실한', '심심한',
   '똑똑한', '꼼꼼한', '행복한', '궁금한', '씩씩한', '귀여운', '통통한', '상냥한', '조용한', '들뜬',
   '진지한', '다정한', '든든한', '깐깐한', '말랑한', '포근한', '의젓한', '날쌘', '명랑한', '설레는']
 const hash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
@@ -12,6 +17,34 @@ const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.ge
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
 const KEEP_DAYS = 14
 const POLL_MS = 15000
+const GIT_CACHE_MS = 20000
+
+// git 을 읽기만 한다. 잠금 파일을 만들지 않게 optional-locks 를 끔
+function git(cwd, args) {
+  return new Promise((resolve) => {
+    execFile('git', ['--no-optional-locks', '-C', cwd, ...args], { timeout: 8000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => resolve(err ? null : String(stdout)))
+  })
+}
+async function gitState(path) {
+  const st = await git(path, ['status', '--porcelain=v2', '--branch'])
+  if (st == null) return null   // git 저장소가 아니거나 읽을 수 없음
+  let branch = '', upstream = false, files = 0
+  for (const line of st.split('\n')) {
+    if (line.startsWith('# branch.head ')) branch = line.slice(14)
+    else if (line.startsWith('# branch.upstream ')) upstream = true
+    else if (/^[12u?] /.test(line)) files++
+  }
+  let added = 0, removed = 0
+  const ss = files ? await git(path, ['diff', 'HEAD', '--shortstat']) : ''
+  if (ss) {
+    const a = ss.match(/(\d+) insertion/), d = ss.match(/(\d+) deletion/)
+    added = a ? +a[1] : 0; removed = d ? +d[1] : 0
+  }
+  // 어느 원격에도 없는 커밋 = 아직 올리지 않은 커밋
+  const rl = await git(path, ['rev-list', '--count', 'HEAD', '--not', '--remotes'])
+  const unpushed = rl ? parseInt(rl, 10) || 0 : 0
+  return { branch: branch === '(detached)' ? '' : branch, upstream, files, added, removed, unpushed }
+}
 
 export default function activate(orca) {
   const call = (m, p) => orca.host.call(m, p || {})
@@ -73,8 +106,10 @@ export default function activate(orca) {
     if (!(k in nameCache)) {
       let v = null
       try { v = await orca.storage.get('look:' + k) } catch { v = null }
-      const saved = v && typeof v.name === 'string' && v.name && v.name !== '김햄찌' ? v.name : ''
-      nameCache[k] = saved || MOODS[hash(k) % MOODS.length] + ' 김햄찌'
+      const n = v && typeof v.name === 'string' ? v.name : ''
+      const auto = !n || n === '김햄찌' || OLD_MOODS.some((m) => n === m + ' 김햄찌')
+      const theme = v && THEME_NAME[v.theme] ? v.theme : THEMES[hash(k) % THEMES.length][0]
+      nameCache[k] = auto ? THEME_NAME[theme] + ' 김햄찌' : n
     }
     return nameCache[k]
   }
@@ -145,6 +180,26 @@ export default function activate(orca) {
     if (terminalId) { const r = await call('terminal.focus', { terminalId }); if (r && r.focused) return r }
     if (workspaceId) { await call('workspace.open', { workspaceId }); return { focused: true } }
     return { focused: false }
+  })
+  // 정리 안 된 작업 공간: 이 컴퓨터(local)의 작업 공간만. SSH 는 여기서 git 을 못 돌려 뺀다
+  let changes = null, changesAt = 0, changesBusy = null
+  async function readChanges() {
+    const r = await call('workspace.list', {})
+    const local = ((r && r.workspaces) || []).filter((w) => (w.hostId === 'local' || w.hostId == null) && w.path)
+    const rows = []
+    for (const w of local) {
+      const g = await gitState(w.path)
+      if (g) rows.push({ workspaceId: w.id, name: w.name || '', ...g })
+    }
+    changes = { checkedAt: Date.now(), workspaces: rows }
+    changesAt = Date.now()
+    return changes
+  }
+  orca.panels.handle('worktrees.changes', async (input) => {
+    const force = input && input.force
+    if (changes && !force && Date.now() - changesAt < GIT_CACHE_MS) return changes
+    if (!changesBusy) changesBusy = readChanges().finally(() => { changesBusy = null })
+    return changesBusy
   })
   orca.events.on('agent.status.changed', () => { poll() })
   setInterval(poll, POLL_MS)

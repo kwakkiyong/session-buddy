@@ -18,10 +18,41 @@
   .muted { color: var(--orca-muted-foreground, #737373); }
   #app { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
   #app > * { flex: none; }
-  #app > .sec-log { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 240px; }
-  .head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+  #app > .sec-fill { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 240px; }
+  .head { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; }
   .head h1 { font-size: 13px; font-weight: 600; margin: 0; flex: none; }
-  .head .ws { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .head .ws { flex: 1; min-width: 0; font-size: 12px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dex-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 3px 8px 3px 6px; cursor: pointer;
+    border: 1px solid var(--orca-border, #e5e5e5); border-radius: 999px; background: var(--orca-card, #fafafa); color: var(--orca-foreground, #171717); transition: background-color .15s; }
+  .dex-btn:hover { background: color-mix(in srgb, var(--orca-foreground, #171717) 6%, var(--orca-card, #fafafa)); }
+  .dex-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dex-btn:focus-visible, .dex-x:focus-visible { outline: 2px solid var(--orca-ring, #a3a3a3); outline-offset: 1px; }
+  /* 햄찌 도감: 패널 전체를 덮는 창 */
+  .dex { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: var(--orca-background, #fff); animation: dexIn .16s ease-out; }
+  .dex[hidden] { display: none; }
+  @keyframes dexIn { from { opacity: 0; transform: translateY(6px); } }
+  .dex-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 14px; border-bottom: 1px solid var(--orca-border, #e5e5e5); }
+  .dex-head h2 { font-size: 13px; font-weight: 600; margin: 0; }
+  .dex-head span { flex: 1; font-size: 11.5px; color: var(--orca-muted-foreground, #737373); }
+  .dex-x { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--orca-muted-foreground, #737373); }
+  .dex-x:hover { background: color-mix(in srgb, var(--orca-foreground, #171717) 7%, transparent); color: var(--orca-foreground, #171717); }
+  .dex-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .dex-list { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: grid; gap: 10px; align-content: start;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--orca-muted-foreground, #737373) 45%, transparent) transparent; }
+  html.dark .dex-list { color-scheme: dark; }
+  .dc { background: var(--orca-card, #fafafa); border: 1px solid var(--orca-border, #e5e5e5); border-radius: var(--orca-radius, 10px); padding: 12px; }
+  .dc-top { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .dc-top > img { width: 64px; height: 64px; }
+  .dc-nm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dc-nm b { font-size: 13px; font-weight: 600; }
+  .dc-no { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--orca-muted-foreground, #737373); }
+  .dc-now { font-size: 10.5px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 999px; color: #3F8A3E; background: color-mix(in srgb, #6FAE6E 16%, transparent); }
+  html.dark .dc-now { color: #8CC98B; }
+  .dc-ds { font-size: 11.5px; margin: 2px 0 0; color: var(--orca-muted-foreground, #737373); }
+  .dc-st { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--orca-border, #e5e5e5) 60%, transparent); }
+  .dc-st figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
+  .dc-st img { width: 100%; max-width: 46px; aspect-ratio: 1; }
+  .dc-st figcaption { font-size: 10px; color: var(--orca-muted-foreground, #737373); white-space: nowrap; }
 
   /* 방 */
   .room { position: relative; width: 100%; aspect-ratio: 1200 / 826; margin-bottom: 14px; user-select: none; }
@@ -103,12 +134,17 @@
     width: 100%; padding: 6px 9px; border: 1px solid var(--orca-input, #e5e5e5); border-radius: calc(var(--orca-radius, 10px) - 4px);
     background: var(--orca-background, #fff); color: var(--orca-foreground, #171717); font: inherit;
   }
-  .sws { display: flex; gap: 8px; }
-  .sw {
-    width: 24px; height: 24px; border-radius: 50%; padding: 0; cursor: pointer;
-    border: 2px solid var(--orca-card, #fafafa); box-shadow: 0 0 0 1px var(--orca-border, #e5e5e5); transition: box-shadow .15s;
+  .ths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .th {
+    display: grid; justify-items: center; gap: 1px; padding: 4px 2px 5px; cursor: pointer; border-radius: 8px;
+    border: 1px solid var(--orca-border, #e5e5e5); background: var(--orca-background, #fff); transition: border-color .15s, background-color .15s;
   }
-  .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--orca-foreground, #171717); }
+  .th img { width: 40px; height: 40px; display: block; }
+  .th span { font-size: 11px; color: var(--orca-muted-foreground, #737373); }
+  .th:hover { background: color-mix(in srgb, var(--orca-foreground, #171717) 4%, var(--orca-background, #fff)); }
+  .th[aria-pressed="true"] { border-color: var(--orca-foreground, #171717); box-shadow: inset 0 0 0 1px var(--orca-foreground, #171717); }
+  .th[aria-pressed="true"] span { color: var(--orca-foreground, #171717); font-weight: 600; }
+  .th:focus-visible { outline: 2px solid var(--orca-ring, #a3a3a3); outline-offset: 1px; }
   .reset { justify-self: start; background: none; border: 0; padding: 0; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; color: var(--orca-muted-foreground, #737373); }
 
   .more-cap { font-size: 11px; font-weight: 600; margin: 14px 2px 6px; }
@@ -146,28 +182,44 @@
   .need { grid-template-columns: minmax(0, 1fr); }
   .ni b.nmw { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .ni b.nmw .n { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; }
-  .ni b.nmw .ws, .log li .ti .ws { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--orca-muted-foreground, #737373); }
-  .log li .ti .ws { display: inline-block; max-width: 50%; vertical-align: bottom; font-weight: 600; font-size: inherit; }
-  .log li .ti .ws.solo { max-width: 100%; }
+  .ni b.nmw .ws { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--orca-muted-foreground, #737373); }
   .ni small { display: block; font-size: 11.5px; color: var(--orca-muted-foreground, #737373); font-variant-numeric: tabular-nums; }
   .ni .go { font-size: 11.5px; color: var(--orca-muted-foreground, #737373); flex: none; }
   .ni:focus-visible { outline: 2px solid var(--orca-ring, #a3a3a3); outline-offset: 1px; }
   /* 일지: 높이를 고정하고 안에서 스크롤 (기록이 늘어도 아래 칸이 밀리지 않게) */
-  .logbox {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain;
-    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--orca-muted-foreground, #737373) 45%, transparent) transparent;
+  /* 정리 안 된 작업 공간: 남은 높이를 모두 쓰고 안에서 스크롤 */
+  .wtbox {
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
     background: var(--orca-card, #fafafa); border: 1px solid var(--orca-border, #e5e5e5); border-radius: var(--orca-radius, 10px);
   }
-  html.dark .logbox { color-scheme: dark; }
-  .log { list-style: none; margin: 0; padding: 4px 6px 4px 12px; }
-  .log li { display: grid; grid-template-columns: 9px 1fr auto; column-gap: 8px; padding: 8px 0; font-size: 12px; line-height: 1.35; }
-  .log li + li { border-top: 1px solid color-mix(in srgb, var(--orca-border, #e5e5e5) 60%, transparent); }
-  .log li .d { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; }
-  .log li .m { min-width: 0; }
-  .log li b { font-weight: 600; }
-  .log li .ti { display: block; margin-top: 1px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--orca-muted-foreground, #737373); }
-  .log time { font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--orca-muted-foreground, #737373); }
-  .log-empty { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 20px; font-size: 12px; margin: 0; }
+  .wl {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 2px 6px 2px 12px; scrollbar-gutter: stable; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--orca-muted-foreground, #737373) 45%, transparent) transparent;
+  }
+  html.dark .wl { color-scheme: dark; }
+  .wr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; width: 100%; padding: 10px 6px 10px 0; text-align: left;
+    border: 0; background: none; cursor: pointer; border-radius: 0; }
+  li + li > .wr { border-top: 1px solid color-mix(in srgb, var(--orca-border, #e5e5e5) 60%, transparent); }
+  .wr:hover .nm { text-decoration: underline; text-underline-offset: 2px; }
+  .wr:focus-visible { outline: 2px solid var(--orca-ring, #a3a3a3); outline-offset: -2px; border-radius: 6px; }
+  .wr .nm { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wr .br { grid-column: 1; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--orca-muted-foreground, #737373); }
+  .wr .faces { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: center; }
+  .wr .faces img { width: 28px; height: 28px; margin-left: -9px; }
+  .wr .faces img:first-child { margin-left: 0; }
+  .wr .faces span { font-size: 10.5px; margin-left: 2px; color: var(--orca-muted-foreground, #737373); }
+  .wr .stats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip { font-size: 11px; font-weight: 600; line-height: 1.3; padding: 2px 7px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    color: var(--orca-muted-foreground, #737373); background: color-mix(in srgb, var(--orca-muted-foreground, #737373) 12%, transparent); }
+  .chip .p { color: #3F8A3E; } .chip .m { color: #C2473F; }
+  html.dark .chip .p { color: #8CC98B; } html.dark .chip .m { color: #FF8A80; }
+  .chip.warn { color: #9A6A12; background: color-mix(in srgb, #E2B55C 22%, transparent); }
+  html.dark .chip.warn { color: #F0C873; background: color-mix(in srgb, #E2B55C 18%, transparent); }
+  .wt-foot { flex: none; display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; margin: 0 12px; padding: 8px 0 9px;
+    border-top: 1px solid color-mix(in srgb, var(--orca-border, #e5e5e5) 60%, transparent); color: var(--orca-muted-foreground, #737373); }
+  .wt-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 16px 20px; font-size: 12px; margin: 0;
+    color: var(--orca-muted-foreground, #737373); }
+  .wt-empty img { width: 44px; height: 44px; }
   .seed { background: var(--orca-card, #fafafa); border: 1px solid var(--orca-border, #e5e5e5); border-radius: var(--orca-radius, 10px); padding: 14px 12px 12px; }
   .sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sum-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -236,12 +288,25 @@
   <div class="head">
     <h1>세션 친구</h1>
     <span class="ws muted" id="ws"></span>
+    <button class="dex-btn" id="dexOpen" aria-haspopup="dialog" aria-controls="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h6"/></svg>도감</button>
   </div>
   <main id="app"></main>
+  <div class="dex" id="dex" role="dialog" aria-modal="true" aria-labelledby="dexTitle" hidden></div>
 
 <script>
 (() => {
-  const IMG = (st) => `assets/hamster/${st}.webp`;
+  // 테마: 모습마다 이름 앞말이 붙음 ("택배 김햄찌")
+  const THEMES = [
+    { id: 'headset', name: '헤드셋', desc: '음악을 들으며 일하는 원조 햄찌' },
+    { id: 'delivery', name: '택배', desc: '일감을 상자째 나르는 부지런한 햄찌' },
+    { id: 'camera', name: '찰칵', desc: '무엇이든 사진으로 남기는 햄찌' },
+    { id: 'topknot', name: '상투', desc: '머리를 질끈 묶고 집중하는 햄찌' },
+    { id: 'bunny', name: '토끼', desc: '토끼 옷을 입은 포근한 햄찌' },
+    { id: 'hoodie', name: '과자', desc: '과자 봉지를 놓지 못하는 후드 햄찌' },
+    { id: 'bee', name: '꿀벌', desc: '꿀처럼 달게 일하는 꿀벌 햄찌' },
+  ];
+  const THEME = Object.fromEntries(THEMES.map((t) => [t.id, t]));
+  const IMG = (st, theme) => `assets/hamster/${THEME[theme] ? theme : 'headset'}/${st}.webp`;
   // 방 그림(1200x826) 위 발 자리. 채우는 순서대로.
   // 4개 이하: 크게, 서로 가리지 않게 엇갈려 앉힘
   const SLOTS_FULL = [[0.50, 0.48], [0.21, 0.67], [0.79, 0.67], [0.50, 0.93]];
@@ -249,17 +314,11 @@
   // 셋째 값 'up' = 이름표를 머리 위에 (뒷줄이 앞 햄스터를 가리지 않게)
   const SLOTS_COMPACT = [[0.50, 0.47, 'up'], [0.25, 0.56, 'up'], [0.75, 0.56, 'up'], [0.35, 0.87], [0.65, 0.87], [0.16, 0.71], [0.84, 0.71]];
   let SLOTS = SLOTS_FULL;
-  const FURS = {
-    original: { label: '골든', sw: '#EFC88C', filter: 'none' },
-    choco:    { label: '초코', sw: '#B5825A', filter: 'sepia(.25) saturate(1.25) brightness(.76) hue-rotate(-6deg)' },
-    gray:     { label: '회색', sw: '#CFCBC6', filter: 'grayscale(.88) brightness(1.04)' },
-    cream:    { label: '크림', sw: '#FBEBD3', filter: 'saturate(.45) brightness(1.12)' },
-  };
-  // 새 세션 이름: "~한 김햄찌"
-  const MOODS = ['졸린', '배고픈', '신난', '바쁜', '수줍은', '용감한', '느긋한', '엉뚱한', '성실한', '심심한',
+  // 예전에 자동으로 붙였던 이름("~한 김햄찌", "김햄찌")은 테마 이름으로 바꿈. 사용자가 지은 이름만 남김
+  const OLD_MOODS = ['졸린', '배고픈', '신난', '바쁜', '수줍은', '용감한', '느긋한', '엉뚱한', '성실한', '심심한',
     '똑똑한', '꼼꼼한', '행복한', '궁금한', '씩씩한', '귀여운', '통통한', '상냥한', '조용한', '들뜬',
     '진지한', '다정한', '든든한', '깐깐한', '말랑한', '포근한', '의젓한', '날쌘', '명랑한', '설레는'];
-  const moodName = (m) => m + ' 김햄찌';
+  const isAutoName = (n) => !n || n === '김햄찌' || OLD_MOODS.some((m) => n === m + ' 김햄찌');
   const LOOK = {
     work:  { label: '작업 중',     dot: '#E0B84A' },
     wait:  { label: '입력 기다림', dot: '#A98BD0' },
@@ -280,14 +339,15 @@
   let agents = [];
   let others = [];           // 다른 작업 공간의 에이전트 (워커가 모아 줌) — workspaceId · workspaceName 포함
   let curWsId = '';
+  let everyone = [];         // 모든 작업 공간의 에이전트 (워커 목록 그대로, 작업 공간 id 가 git 목록과 같은 형식)
   const looks = {};
   const outcomes = {};
   let stats = null;          // 워커가 준 세션별 제목 · 누적 토큰 · 오늘 토큰
   let days = {};             // 날짜별 토큰 (워커 장부)
   let countSince = '';       // 장부를 시작한 날
   let statsAt = 0;
-  let logDay = '';
-  let log = [];              // 오늘 일지 [{ at, key, name, ev }]
+  let wt = null;             // 워커가 읽은 작업 공간별 git 상태 { checkedAt, workspaces: [...] }
+  let wtAt = 0;
   let selected = null;
   let editing = false;
   let doneTimer = null;
@@ -298,7 +358,9 @@
 
   function lookOf(a) {
     const k = keyOf(a), saved = looks[k] || {};
-    return { name: saved.name || moodName(MOODS[hash(k) % MOODS.length]), fur: FURS[saved.fur] ? saved.fur : 'original' };
+    const theme = THEME[saved.theme] ? saved.theme : THEMES[hash(k) % THEMES.length].id;
+    const custom = saved.name && !isAutoName(saved.name) ? saved.name : '';
+    return { name: custom || THEME[theme].name + ' 김햄찌', custom: !!custom, theme };
   }
   // 세션 제목: 워커가 준 최신 값, 없으면 일지에 적어 둔 값
   function titleOf(key, fallback) {
@@ -349,7 +411,7 @@
     return `<button class="buddy s-${st}${isLong(a) ? ' long' : ''}" data-key="${esc(k)}" aria-pressed="${sel}" aria-label="${esc(lk.name + ', ' + LOOK[st].label)}"
         style="left:${x * 100}%;top:${y * 100}%;z-index:${Math.round(y * 100)}">
         <span class="shadow"></span><span class="ring"></span>
-        <span class="fig"><img src="${IMG(st)}" alt="" style="filter:${FURS[lk.fur].filter}"></span>
+        <span class="fig"><img src="${IMG(st, lk.theme)}" alt=""></span>
       </button>`;
   }
   function tagHtml(a, i, sel) {
@@ -360,16 +422,16 @@
   }
 
   function render() {
-    const lb = document.getElementById('logbox');
-    const logScroll = lb ? lb.scrollTop : 0;
+    const wb = document.getElementById('wl');
+    const wtScroll = wb ? wb.scrollTop : 0;
     const nameFocused = document.activeElement && document.activeElement.id === 'name';
     const caret = nameFocused ? document.activeElement.selectionStart : null;
 
     if (!agents.length) {
       app.innerHTML = `<div class="room"><img class="bg" src="assets/room.webp" alt="">
           <div class="buddy s-idle" style="left:50%;top:60%;cursor:default"><span class="shadow"></span><span class="fig"><img src="${IMG('idle')}" alt="자는 햄스터"></span></div>
-          <div class="empty-note">실행 중인 에이전트가 없어요</div></div>` + logHtml() + seedHtml();
-      const lb3 = document.getElementById('logbox'); if (lb3) lb3.scrollTop = logScroll;
+          <div class="empty-note">실행 중인 에이전트가 없어요</div></div>` + needHtml() + wtHtml() + seedHtml();
+      const wb3 = document.getElementById('wl'); if (wb3) wb3.scrollTop = wtScroll;
       return;
     }
     SLOTS = agents.length <= SLOTS_FULL.length ? SLOTS_FULL : SLOTS_COMPACT;
@@ -393,21 +455,21 @@
       ${lv ? `<div class="grow">${lv.next ? `<span>${lv.next}${iga(lv.next) === '이' ? '이' : '가'} 되려면 해바라기씨 ${lv.left.toLocaleString('ko-KR')}개 더 먹어야 해요</span>` : `<span>해바라기씨 ${lv.seeds.toLocaleString('ko-KR')}개를 먹은 대장 햄찌예요</span>`}<div class="gbar"><i style="width:${Math.max(3, lv.pct)}%"></i></div></div>` : ''}
       <div class="editor" id="editor"${editing ? '' : ' hidden'}>
         <div class="field"><label for="name">이름</label><input type="text" id="name" maxlength="12" value="${esc(lk.name)}" autocomplete="off"></div>
-        <div class="field"><span class="lab">털 색</span><div class="sws">${Object.entries(FURS).map(([f, o]) =>
-          `<button class="sw" data-fur="${f}" aria-pressed="${f === lk.fur}" title="${o.label}" aria-label="${o.label}" style="background:${o.sw}"></button>`).join('')}</div></div>
-        <button class="reset" id="reset">처음 모습으로</button>
+        <div class="field"><span class="lab">모습</span><div class="ths">${THEMES.map((t) =>
+          `<button class="th" data-theme="${t.id}" aria-pressed="${t.id === lk.theme}" title="${t.name}" aria-label="${t.name}"><img src="${IMG('done', t.id)}" alt=""><span>${t.name}</span></button>`).join('')}</div></div>
+        ${lk.custom ? `<button class="reset" id="reset">기본 이름으로</button>` : ''}
       </div>
     </section>`;
     if (extra.length) {
       html += `<div class="more-cap muted">방에 다 못 들어온 세션 ${extra.length}개</div>` + extra.map((x) => {
         const xl = lookOf(x), xs = stateOf(x);
-        return `<button class="row" data-key="${esc(keyOf(x))}" aria-current="${keyOf(x) === k}"><img src="${IMG(xs)}" alt="" style="filter:${FURS[xl.fur].filter}">
+        return `<button class="row" data-key="${esc(keyOf(x))}" aria-current="${keyOf(x) === k}"><img src="${IMG(xs, xl.theme)}" alt="">
           <span class="t"><b>${esc(xl.name)}</b><span class="muted">${esc(LOOK[xs].label)}</span></span></button>`;
       }).join('');
     }
-    html += needHtml() + logHtml() + seedHtml();
+    html += needHtml() + wtHtml() + seedHtml();
     app.innerHTML = html;
-    const lb2 = document.getElementById('logbox'); if (lb2) lb2.scrollTop = logScroll;
+    const wb2 = document.getElementById('wl'); if (wb2) wb2.scrollTop = wtScroll;
     if (nameFocused) { const n = document.getElementById('name'); if (n) { n.focus(); n.setSelectionRange(caret, caret); } }
   }
 
@@ -429,30 +491,47 @@
       // 다른 작업 공간 햄찌: 작업 공간 이름을 앞에 붙이고, 누르면 그 터미널(없으면 작업 공간)로 감
       if (a.workspaceId) {
         return `<button class="ni${st === 'error' ? ' err' : ''}${isLong(a) ? ' long' : ''}" data-go-ws="${esc(a.workspaceId)}" data-go-term="${esc(a.terminalId || '')}">
-          <img src="${IMG(st)}" alt="" style="filter:${FURS[lk.fur].filter}">
+          <img src="${IMG(st, lk.theme)}" alt="">
           <span class="t"><b class="nmw"><span class="n">${esc(lk.name)}</span><span class="ws" title="${esc(a.workspaceName)}">${esc(shortWs(a.workspaceName))}</span></b><small>${esc(msg)}</small></span><span class="go">이동</span></button>`;
       }
       return `<button class="ni${st === 'error' ? ' err' : ''}${isLong(a) ? ' long' : ''}" data-key="${esc(keyOf(a))}"${a.terminalId ? ` data-go="${esc(a.terminalId)}"` : ''}>
-          <img src="${IMG(st)}" alt="" style="filter:${FURS[lk.fur].filter}">
+          <img src="${IMG(st, lk.theme)}" alt="">
           <span class="t"><b>${esc(lk.name)}</b><small>${esc(msg)}</small></span><span class="go">${a.terminalId ? '이동' : '보기'}</span></button>`;
     }).join('') + `</div></section>`;
   }
 
-  // 1. 햄찌 일지
-  const LOG_TEXT = { start: '일을 시작했어요', wait: '답을 기다려요', done: '일을 끝냈어요', error: '막혔어요' };
-  const LOG_DOT = { start: LOOK.work.dot, wait: LOOK.wait.dot, done: LOOK.done.dot, error: LOOK.error.dot };
-  function logHtml() {
-    if (logDay !== dayKey(Date.now())) { logDay = dayKey(Date.now()); log = []; }
-    const body = log.length
-      ? `<ul class="log">${log.map((e) => {
-          const nm = (looks[e.key] && looks[e.key].name) || (e.name && e.name !== '김햄찌' ? e.name : lookOf({ sessionId: e.key }).name);
-          const ti = titleOf(e.key, e.title);
-          return `<li><span class="d" style="background:${LOG_DOT[e.ev]}"></span>
-            <span class="m"><b>${esc(nm)}</b>${iga(nm)} ${LOG_TEXT[e.ev]}${ti || e.ws ? `<span class="ti" title="${esc([e.ws, ti].filter(Boolean).join(' · '))}">${e.ws ? `<span class="ws${ti ? '' : ' solo'}">${esc(shortWs(e.ws))}</span>${ti ? ' · ' : ''}` : ''}${esc(ti)}</span>` : ''}</span>
-            <time>${since(e.at)}</time></li>`;
-        }).join('')}</ul>`
-      : `<p class="log-empty muted">오늘은 아직 기록이 없어요.<br>햄찌들이 일하면 여기에 쌓여요.</p>`;
-    return `<section class="sec sec-log"><h2>햄찌 일지 <span>오늘 ${log.length}개</span></h2><div class="logbox" id="logbox">${body}</div></section>`;
+  // 정리 안 된 작업 공간: 바뀐 파일이나 올리지 않은 커밋이 있는 곳만. 누르면 그 작업 공간을 엶
+  function wtHtml() {
+    const head = (n) => `<section class="sec sec-fill"><h2>정리 안 된 작업 공간${n ? ` <span>${n}곳</span>` : ''}</h2><div class="wtbox">`;
+    if (!wt) return head(0) + `<p class="wt-empty">작업 공간을 살펴보고 있어요</p></div></section>`;
+    const dirty = wt.workspaces.filter((w) => w.files > 0 || w.unpushed > 0)
+      .sort((a, b) => (b.files + b.unpushed) - (a.files + a.unpushed));
+    const clean = wt.workspaces.length - dirty.length;
+    if (!dirty.length) {
+      return head(0) + `<div class="wt-empty"><img src="${IMG('done')}" alt="">모든 작업 공간이 깨끗해요.<br>커밋하고 올리면 여기서 사라져요.</div></div></section>`;
+    }
+    // 햄찌가 어느 작업 공간에 있는지는 워커 목록 기준. 지금 작업 공간 햄찌는 패널이 가진 최신 상태로 그림
+    const fresh = {};
+    for (const a of agents) fresh[keyOf(a)] = a;
+    const all = everyone.map((x) => ({ ...(fresh[keyOf(x)] || x), workspaceId: x.workspaceId }));
+    const fmt = (n) => n.toLocaleString('ko-KR');
+    const rows = dirty.map((w) => {
+      const hams = all.filter((a) => a.workspaceId === w.workspaceId);
+      const faces = hams.slice(0, 3).map((a) => { const lk = lookOf(a); return `<img src="${IMG(stateOf(a), lk.theme)}" alt="" title="${esc(lk.name)}">`; }).join('')
+        + (hams.length > 3 ? `<span>+${hams.length - 3}</span>` : '');
+      const chips = [
+        w.files ? `<span class="chip">파일 ${fmt(w.files)}개 바뀜</span>` : '',
+        w.added || w.removed ? `<span class="chip"><span class="p">+${fmt(w.added)}</span> <span class="m">−${fmt(w.removed)}</span></span>` : '',
+        w.unpushed ? `<span class="chip warn">올리지 않은 커밋 ${fmt(w.unpushed)}개</span>` : '',
+      ].join('');
+      return `<li><button class="wr" data-open-ws="${esc(w.workspaceId)}" title="${esc(w.name)} 열기">
+          <span class="nm">${esc(shortWs(w.name))}</span>
+          <span class="faces">${faces}</span>
+          <span class="br">${esc(w.branch || '브랜치 없음')}</span>
+          <span class="stats">${chips}</span></button></li>`;
+    }).join('');
+    return head(dirty.length) + `<ul class="wl" id="wl">${rows}</ul>
+        <div class="wt-foot"><span>${clean ? `깨끗한 작업 공간 ${clean}곳` : ''}</span><span>${since(wt.checkedAt)} 확인</span></div></div></section>`;
   }
 
   // 3. 오늘의 해바라기씨 (토큰 10만 개 = 1개)
@@ -494,7 +573,7 @@
     const top = ranked.length ? ranked[0].s.todayTokens || 1 : 1;
     const rank = ranked.length ? `<p class="rank-cap">많이 먹은 햄찌 TOP 3</p><ul class="rank">` + ranked.map(({ a, s, here }) => {
       const lk = lookOf(a), st = here ? stateOf(a) : 'idle', lv = levelOf(s.sessionId);
-      return `<li class="rk"><img src="${IMG(st)}" alt="" style="filter:${FURS[lk.fur].filter}">
+      return `<li class="rk"><img src="${IMG(st, lk.theme)}" alt="">
           <div class="c">
             <div class="l1"><span class="who2"><b>${esc(lk.name)}</b>${lv ? `<span class="lv">${lv.name}</span>` : ''}</span><span class="v">${fmt(seeds(s.todayTokens))}<small>개</small></span></div>
             <div class="l2"><span class="ti" title="${esc(s.title || '')}">${esc(s.title || '')}</span><span class="mc">${s.updatedAt ? since(s.updatedAt) : ''}</span></div>
@@ -518,21 +597,22 @@
   async function loadLook(k) {
     if (k in looks || !has('storage.get')) return;
     try { const r = await call('storage.get', { key: 'look:' + k }); looks[k] = (r && r.value) || {}; } catch { looks[k] = {}; }
-    if (looks[k].name === '김햄찌') delete looks[k].name;   // 이름 규칙 전에 저장된 기본 이름
   }
-  // 이름이 없는 세션에 "~한 김햄찌"를 붙임. 지금 방에 있는 이름과 겹치지 않게 고름
+  // 테마가 없는 세션에 테마를 정해 저장. 지금 보이는 햄찌들과 겹치지 않는 테마부터
   function nameNewcomers() {
     const all = agents.concat(others);
-    const used = new Set(all.map((a) => (looks[keyOf(a)] || {}).name).filter(Boolean));
+    const used = new Set(all.map((a) => (looks[keyOf(a)] || {}).theme).filter(Boolean));
     for (const a of all) {
       const k = keyOf(a);
-      if ((looks[k] || {}).name) continue;
-      const free = MOODS.map(moodName).filter((n) => !used.has(n));
-      const pool = free.length ? free : MOODS.map(moodName);
-      const name = pool[Math.floor(Math.random() * pool.length)];
-      used.add(name);
-      looks[k] = { ...(looks[k] || {}), name };
-      if (has('storage.set')) call('storage.set', { key: 'look:' + k, value: looks[k] }).catch(() => {});
+      if (THEME[(looks[k] || {}).theme]) continue;
+      const free = THEMES.filter((t) => !used.has(t.id));
+      const pool = free.length ? free : THEMES;
+      const theme = pool[Math.floor(Math.random() * pool.length)].id;
+      used.add(theme);
+      const v = { ...(looks[k] || {}), theme };
+      if (isAutoName(v.name)) delete v.name;   // 예전 자동 이름은 테마 이름으로
+      looks[k] = v;
+      if (has('storage.set')) call('storage.set', { key: 'look:' + k, value: v }).catch(() => {});
     }
   }
   let saveTimer = null;
@@ -557,21 +637,20 @@
     } catch { /* 워커가 없거나 권한이 없으면 해바라기씨 칸을 숨김 */ }
   }
 
-  // ---------- 일지 저장 ----------
-  async function loadLog() {
-    logDay = dayKey(Date.now());
-    if (!has('storage.get')) return;
-    try { const r = await call('storage.get', { key: 'log:' + logDay }); log = (r && Array.isArray(r.value)) ? r.value : []; } catch { log = []; }
-  }
-  function addLog(a, ev, ws) {
-    if (logDay !== dayKey(Date.now())) { logDay = dayKey(Date.now()); log = []; }
-    const key = keyOf(a);
-    const last = log.find((e) => e.key === key);
-    if (last && last.ev === ev) return;               // 같은 상태가 다시 오면 건너뜀
-    log.unshift({ at: Date.now(), key, name: lookOf(a).name, title: titleOf(key), ev, ...(ws ? { ws } : {}) });
-    if (!titleOf(key)) loadStats(false);
-    if (log.length > 200) log.length = 200;
-    if (has('storage.set')) call('storage.set', { key: 'log:' + logDay, value: log }).catch(() => {});
+  // ---------- 정리 안 된 작업 공간 (워커) ----------
+  async function loadWorktrees(force) {
+    if (!force && Date.now() - wtAt < 20000) return;
+    wtAt = Date.now();
+    try {
+      if (!(orca.plugin && orca.plugin.request)) return;
+      const r = await orca.plugin.request('worktrees.changes', { force: !!force }, { timeoutMs: 30000 });
+      if (r && Array.isArray(r.workspaces)) { wt = r; render(); return; }
+      throw new Error('empty');
+    } catch {
+      // 워커가 막 다시 켜졌을 때 등: 5초 뒤 한 번 더
+      wtAt = 0;
+      setTimeout(() => loadWorktrees(false), 5000);
+    }
   }
 
   // ---------- 데이터 ----------
@@ -603,16 +682,26 @@
   async function loadOthers() {
     try {
       if (!(orca.plugin && orca.plugin.request)) return [];
-      const r = (await orca.plugin.request('agents.all', {}, { timeoutMs: 10000 })) || {};
+      const r = await orca.plugin.request('agents.all', {}, { timeoutMs: 10000 });
+      if (!r || !Array.isArray(r.agents)) throw new Error('empty');
+      everyone = r.agents;
       const mine = new Set(agents.map(keyOf));
-      return (r.agents || []).filter((x) => (curWsId ? x.workspaceId !== curWsId : true) && !mine.has(keyOf(x)));
-    } catch { return others; }
+      return everyone.filter((x) => (curWsId ? x.workspaceId !== curWsId : true) && !mine.has(keyOf(x)));
+    } catch {
+      // 워커가 막 다시 켜졌을 때 등: 5초 뒤 다시
+      setTimeout(() => refresh(), 5000);
+      return others;
+    }
   }
 
   // ---------- 입력 ----------
   app.addEventListener('click', (e) => {
     const t = e.target.closest('button');
     if (!t) return;
+    if (t.dataset.openWs) {
+      if (orca.plugin && orca.plugin.request) orca.plugin.request('session.go', { workspaceId: t.dataset.openWs }).catch(() => {});
+      return;
+    }
     if (t.dataset.goWs) {
       if (orca.plugin && orca.plugin.request) orca.plugin.request('session.go', { workspaceId: t.dataset.goWs, terminalId: t.dataset.goTerm || '' }).catch(() => {});
       return;
@@ -626,19 +715,53 @@
     if (t.dataset.key) { selected = t.dataset.key; render(); return; }
     const a = current(); if (!a) return;
     const k = keyOf(a);
-    if (t.id === 'reset') { looks[k] = {}; saveLook(k); render(); return; }
-    if (t.dataset.fur) { looks[k] = { ...(looks[k] || {}), fur: t.dataset.fur }; saveLook(k); render(); }
+    if (t.id === 'reset') { const v = { ...(looks[k] || {}) }; delete v.name; looks[k] = v; saveLook(k); render(); return; }
+    if (t.dataset.theme) { looks[k] = { ...(looks[k] || {}), theme: t.dataset.theme }; saveLook(k); render(); }
   });
   app.addEventListener('input', (e) => {
     if (e.target.id !== 'name') return;
     const a = current(); if (!a) return;
     const k = keyOf(a);
-    looks[k] = { ...(looks[k] || {}), name: e.target.value.trim() };
+    const v = { ...(looks[k] || {}) };
+    const typed = e.target.value.trim();
+    if (typed && typed !== THEME[lookOf(a).theme].name + ' 김햄찌') v.name = typed; else delete v.name;
+    looks[k] = v;
     saveLook(k);
     const nm = lookOf(a).name;
     const who = app.querySelector('.who .nm'); if (who) who.textContent = nm;
     const tag = app.querySelector('.tag.on b'); if (tag) tag.lastChild.textContent = nm;
   });
+
+  // ---------- 햄찌 도감 ----------
+  const dexEl = document.getElementById('dex');
+  const dexBtn = document.getElementById('dexOpen');
+  const STATE_ORDER = ['work', 'wait', 'done', 'error', 'idle'];
+  function openDex() {
+    const all = agents.concat(others);
+    const count = {};
+    for (const a of all) { const t = lookOf(a).theme; count[t] = (count[t] || 0) + 1; }
+    const met = THEMES.filter((t) => count[t.id]).length;
+    dexEl.innerHTML = `<div class="dex-head"><h2 id="dexTitle">햄찌 도감</h2><span>${THEMES.length}종${met ? ` · 지금 ${met}종이 일하는 중` : ''}</span>
+        <button class="dex-x" id="dexClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="dex-list">${THEMES.map((t, i) => `<article class="dc">
+        <div class="dc-top"><img src="${IMG('done', t.id)}" alt="">
+          <div><div class="dc-nm"><span class="dc-no">No.${String(i + 1).padStart(2, '0')}</span><b>${t.name} 김햄찌</b>${count[t.id] ? `<span class="dc-now">지금 ${count[t.id]}마리</span>` : ''}</div>
+          <p class="dc-ds">${t.desc}</p></div></div>
+        <div class="dc-st">${STATE_ORDER.map((st) => `<figure><img src="${IMG(st, t.id)}" alt="${t.name} 김햄찌 ${LOOK[st].label}" loading="lazy"><figcaption>${LOOK[st].label}</figcaption></figure>`).join('')}</div>
+      </article>`).join('')}</div>`;
+    dexEl.hidden = false;
+    dexBtn.setAttribute('aria-expanded', 'true');
+    document.getElementById('dexClose').focus();
+  }
+  function closeDex() {
+    if (dexEl.hidden) return;
+    dexEl.hidden = true;
+    dexBtn.setAttribute('aria-expanded', 'false');
+    dexBtn.focus();
+  }
+  dexBtn.addEventListener('click', openDex);
+  dexEl.addEventListener('click', (e) => { if (e.target.closest('#dexClose')) closeDex(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDex(); });
 
   // ---------- 시작 ----------
   if (!window.orca) { app.textContent = 'Orca 안에서 열어 주세요.'; return; }
@@ -650,15 +773,7 @@
       else delete outcomes[key];
     }
     await refresh();
-    // 일지에 남김 (모든 작업 공간). 다른 작업 공간 햄찌는 작업 공간 이름도 함께
-    const match = (x) => keyOf(x) === key || (ev.terminalId && x.terminalId === ev.terminalId);
-    const a = key && (agents.find(match) || others.find(match));
-    if (a) {
-      const e = ev.state === 'working' ? 'start' : ev.state === 'done' ? (outcome === 'failure' ? 'error' : 'done') : 'wait';
-      addLog(a, e, a.workspaceId ? a.workspaceName : '');
-      render();
-    }
-    if (ev && ev.state === 'done') loadStats(true);
+    if (ev && ev.state === 'done') { loadStats(true); loadWorktrees(true); }
   });
   let wsId;
   orca.on('workspace.changed', (ev) => {
@@ -666,8 +781,8 @@
     if (id !== wsId) { wsId = id; selected = null; editing = false; }
     refresh();
   });
-  setInterval(() => { if (!editing) render(); loadStats(false); }, 60000);
-  loadLog().then(refresh).then(() => loadStats(true));
+  setInterval(() => { if (!editing) render(); loadStats(false); loadWorktrees(false); }, 60000);
+  refresh().then(() => { loadStats(true); loadWorktrees(true); });
 })();
 </script>
 </body>
